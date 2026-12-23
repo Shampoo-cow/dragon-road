@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>용이 되는 길</title>
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon_48.png">
+<link rel="apple-touch-icon" href="assets/icon_180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="천 년을 버티고 여의주를 품어 용이 되는 수묵 생존 게임">
+<meta name="theme-color" content="#2b2622">
+<meta property="og:title" content="용이 되는 길">
+<meta property="og:description" content="천 년을 버티고 여의주를 품어 용이 되는 수묵 생존 게임">
+<meta property="og:image" content="assets/icon_512.png">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/fonts/fonts.css" media="print" onload="this.media='all'"><!-- v25: 글꼴은 묶음 안(외부 요청 없음). font-display:swap 이라 늦어도 기본 글꼴로 먼저 보임 -->
+<style>
+  :root { --ink:#3a2418; --paper:#fff6e6; --gold:#f2b53a; --red:#d9482b; --deep:#1c2440; --fire:#ff7a3c; --water:#4db5ff; --elec:#ffd93b; --none:#b9ab97; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#22301c; color:var(--ink);
+    font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+  #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .layer { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:14px; z-index:5; }
+  .layer.on { display:flex; }
+  .dim { background:rgba(18,22,40,.66); }
+  button { font:inherit; color:inherit; }
+
+  /* 홈 */
+  #home { background:#1c2440 center/cover no-repeat; padding:0; align-items:stretch; justify-content:flex-end; }
+  #home .shade { position:absolute; inset:0; background:linear-gradient(90deg, rgba(20,16,40,0) 30%, rgba(20,16,40,.6) 100%), linear-gradient(0deg, rgba(20,16,40,.7) 0%, rgba(20,16,40,0) 50%); }
+  #home .box { position:relative; width:min(430px, 92cqw); margin:auto 4cqw auto auto; text-align:center; color:#fff; }
+  #home h1 { font-size:clamp(42px, 9cqw, 72px); margin:0; line-height:1.05; font-weight:400; color:#fff3d6; text-shadow:0 3px 0 #a3391e, 0 6px 0 #5b1f12, 0 10px 22px rgba(0,0,0,.45); }
+  #home .sub { font-size:clamp(15px,3.2cqw,21px); margin:8px 0 18px; color:#ffe2b0; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  #home .menu { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  #home .best { margin-top:10px; font-size:14px; color:#ffe9c9; text-shadow:0 2px 6px rgba(0,0,0,.7); min-height:18px; }
+  #goldTag { position:absolute; top:calc(12px + env(safe-area-inset-top,0px)); right:12px; background:rgba(20,16,40,.7); color:#ffd87a; border-radius:99px; padding:6px 14px; font-size:18px; }
+  @container app (max-width:700px) { #home { background-position:46% center; } #home .shade { background:linear-gradient(0deg, rgba(20,16,40,.75) 0%, rgba(20,16,40,0) 42%); } #home .box { margin:auto auto 5cqh auto; } }
+
+  .btn { font-size:22px; color:#fff; background:linear-gradient(#f0683c,#cf3f22); border:0; border-radius:16px; padding:13px 26px; min-width:190px; cursor:pointer; box-shadow:0 5px 0 #7c2412, 0 10px 18px rgba(0,0,0,.35); }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #7c2412; }
+  .btn.alt { background:linear-gradient(#5b6aa8,#3d4a85); box-shadow:0 5px 0 #232c57, 0 10px 18px rgba(0,0,0,.35); }
+  .btn.ad { background:linear-gradient(#58b368,#2f8a48); box-shadow:0 5px 0 #1b5a2c, 0 10px 18px rgba(0,0,0,.35); }
+  .btn.small { font-size:16px; min-width:0; padding:10px 10px; border-radius:13px; }
+  .btn[disabled] { filter:grayscale(1); opacity:.55; }
+
+  .panel { background:var(--paper); border:4px solid var(--ink); border-radius:22px; padding:16px 16px 18px; width:min(780px, 96cqw); max-height:94cqh; overflow:auto; box-shadow:0 14px 40px rgba(0,0,0,.45); text-align:center; touch-action:pan-y; }
+  .panel h2 { margin:0 0 4px; font-size:28px; font-weight:400; color:var(--red); }
+  .panel .note { margin:0 0 12px; font-size:15px; color:#7a5a45; }
+  .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .ic { background-repeat:no-repeat; background-size:400% 400%; border-radius:12px; flex:none; }
+
+  /* 카드 */
+  #cards { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .card { flex:1 1 200px; max-width:236px; background:#fff; border:3px solid var(--ink); border-radius:18px; padding:12px 10px 10px; cursor:pointer; text-align:center; position:relative; overflow:hidden; }
+  .card::before { content:''; position:absolute; left:0; top:0; right:0; height:7px; background:var(--el, var(--none)); }
+  .card:hover, .card:focus { transform:translateY(-3px); outline:none; border-color:var(--red); }
+  .card .ic { width:70px; height:70px; margin:6px auto 6px; }
+  .card .nm { font-size:20px; }
+  .card .tags { margin:4px 0 5px; display:flex; gap:5px; justify-content:center; flex-wrap:wrap; }
+  .tag { padding:2px 9px; border-radius:99px; background:var(--deep); color:#ffd87a; font-size:13px; }
+  .tag.new { background:var(--red); color:#fff; }
+  .tag.evo { background:linear-gradient(90deg,#f4c45a,#ffe9a6,#f4c45a); color:#5a3410; font-weight:700; }
+  .tag.sky { background:linear-gradient(90deg,#ff9a7a,#8fd0ff,#ffe27a,#8fe8c8); color:#3a2a20; font-weight:700; }
+  .tag.el { background:var(--el, var(--none)); color:#2a1a10; }
+  .card .ds { font-size:14px; line-height:1.4; color:#6b4c3a; min-height:40px; }
+  @container app (max-width:560px) { .card { flex:1 1 100%; max-width:none; display:grid; grid-template-columns:62px 1fr; column-gap:12px; text-align:left; align-items:center; padding:12px 12px 8px; }
+    .card .ic { width:58px; height:58px; margin:0; } .card .tags { justify-content:flex-start; } .card .ds { min-height:0; } }
+  #elBar { display:flex; gap:6px; justify-content:center; margin:0 0 10px; font-size:14px; flex-wrap:wrap; }
+  #elBar span { padding:3px 10px; border-radius:99px; color:#2a1a10; }
+  #kiBars { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; text-align:left; font-size:15px; margin-bottom:10px; }
+  #kiBars .bar { height:10px; } .kiTop { grid-column:1 / -1; text-align:center; font-size:16px; color:#5a3f2e; }
+  .orbDot { width:46px; height:46px; border-radius:50%; margin:4px; border:3px solid rgba(0,0,0,.25); box-shadow:inset -6px -8px 12px rgba(0,0,0,.25), inset 6px 6px 10px rgba(255,255,255,.6); }
+  #ascend { background:#f3ead6 url('assets/ground_ink.jpg') center/600px; flex-direction:column; padding:0; } #ascCv { position:absolute; inset:0; width:100%; height:100%; }
+  .ascText { position:relative; margin-top:auto; margin-bottom:5cqh; width:min(400px,92cqw); text-align:center; background:rgba(246,238,220,.9); border:1.4px solid rgba(35,30,26,.7); border-radius:8px; padding:10px 14px; opacity:0; transition:opacity .4s; }
+  .ascText.on { opacity:1; } .ascText h2 { margin:2px 0 4px; font-size:28px; } .ascUnlock { color:#9b2d20; }
+
+  /* 목록 (성장, 임무) */
+  .list { display:grid; gap:8px; text-align:left; }
+  .item { display:grid; grid-template-columns:54px 1fr auto; gap:10px; align-items:center; background:#fff; border:2px solid var(--ink); border-radius:14px; padding:8px 10px; }
+  .item .ic { width:54px; height:54px; }
+  .item .t { font-size:18px; } .item .d { font-size:13px; color:#7a5a45; line-height:1.35; }
+  .item.done { background:#eaf7df; } .item.lock { opacity:.75; }
+  .bar { height:8px; background:#e7d9c2; border-radius:9px; overflow:hidden; margin-top:4px; } .bar i { display:block; height:100%; background:var(--gold); }
+  .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:10px; }
+
+  /* 도감 */
+  #dexGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; }
+  .dex { background:#fff; border:2px solid var(--ink); border-radius:14px; padding:6px 4px 8px; text-align:center; font-size:13px; }
+  .dex canvas { width:92px; height:80px; display:block; margin:0 auto 2px; }
+  .dex.no { background:#efe6d6; color:#8b7663; }
+  .loreHead { font-size:16px; margin:8px 0 2px; color:var(--red); text-align:left; }
+  .item.lock { opacity:.55; }
+  .ic.qm { display:flex; align-items:center; justify-content:center; font-size:26px; color:#8a7a68; background:#ece2d2; border-radius:10px; }
+  .item .rule { font-size:13px; color:#6a5a48; margin-top:2px; }
+  .item canvas { width:56px; height:48px; flex:none; }
+  .dexHead { grid-column:1 / -1; text-align:left; font-size:16px; margin-top:6px; color:var(--red); }
+
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; margin:10px auto 8px; max-width:400px; text-align:left; font-size:17px; }
+  .stats b { font-weight:400; color:var(--red); float:right; }
+  #newList { font-size:15px; color:#5a3f2e; line-height:1.6; margin:6px 0; }
+  #goldLine { font-size:24px; color:#b8791a; margin:6px 0; }
+  #goldLine .goldSub { display:block; font-size:14px; color:#5c524a; margin-top:2px; }   /* G: 엽전 내역(버틴 값 · 주운 엽전 · 황금 눈 · 임무·도감) */
+  #upNext { font-size:15px; color:#5c524a; margin:-2px 0 6px; line-height:1.4; }   /* v39: 다음 강화까지 n (약 m판) */
+
+  .gnRow { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; text-align:left; margin:5px auto; max-width:380px; } .gnT { color:#3a2a20; } .gnD { font-size:13px; } .gnTag { font-weight:400; font-size:12px; color:#fff6ea; background:#b0402c; border-radius:4px; padding:1px 6px; margin-left:6px; }   /* v65: 다음 강화 */
+  .gnHead { display:flex; justify-content:space-between; gap:8px; max-width:380px; margin:8px auto 0; font-size:14px; color:#7a2a1c; text-align:left; } .gnGot { color:#3b6b3b; }   /* v66: 다음에 살 것 · ? 안내 */
+  .gnRow.v66 { gap:16px; margin:2px auto 6px; } .gnRow.v66 .gnT { display:flex; align-items:center; min-height:40px; } .gnRow.v66 .gnTag { margin-left:0; white-space:nowrap; } .gnRow.v66 .gnD { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 8px; font-size:12px; margin-top:3px; } .gnRow.v66 .btn:disabled { pointer-events:none; }
+  .tipQ { flex:none; width:44px; height:44px; margin:-2px 0; padding:0; border:0; background:none; cursor:pointer; display:inline-grid; place-items:center; vertical-align:middle; touch-action:manipulation; -webkit-tap-highlight-color:transparent; } .tipQ i { font:400 14px/21px inherit; font-family:inherit; font-style:normal; width:22px; height:22px; line-height:21px; text-align:center; border-radius:50%; border:1.4px solid #2b2622; color:#2b2622; background:#f6eedc; box-sizing:border-box; } .tipQ[aria-expanded=true] i { background:#2b2622; color:#f6eedc; } .tipQ:focus-visible i { outline:2px solid #b0402c; outline-offset:2px; }
+  .tipBox { scroll-margin:12px 0 22px; position:relative; max-width:380px; box-sizing:border-box; margin:8px auto 10px; padding:9px 12px; border-radius:8px; background:#2b2622; color:#f6eedc; font-size:14px; line-height:1.5; text-align:left; white-space:pre-line; word-break:keep-all; overflow-wrap:anywhere; } .tipBox::before { content:''; position:absolute; top:-7px; left:var(--tx,30px); margin-left:-8px; border:8px solid transparent; border-top:0; border-bottom-color:#2b2622; } .tipBox .h { color:#ffdf9a; }
+  .loreHead.v66 { display:flex; align-items:center; margin-bottom:-4px; } #shopList .tipBox { max-width:none; margin:4px 0; }
+  .lossWhy { color:#7a2a1c; } .lossWhy.one { font-size:14px; white-space:nowrap; letter-spacing:-.4px; } #shopList .d { white-space:pre-line; } .item canvas.bossIc { width:54px; height:54px; } #migList { font-size:16px; line-height:1.7; color:#3a2a20; margin:6px 0 10px; }
+
+  #hudbtns { position:fixed; top:calc(40px + env(safe-area-inset-top, 0px)); right:8px; z-index:4; display:none; gap:8px; }
+  #hudbtns.on { display:flex; }
+  .ib { width:42px; height:42px; border-radius:12px; border:2px solid rgba(255,255,255,.7); background:rgba(28,36,64,.6); color:#fff; font-size:18px; cursor:pointer; }
+  #loading, #adLayer { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:#ffe9c9; font-size:22px; z-index:9; background:#1c2440; }
+  #adLayer { display:none; z-index:20; background:rgba(8,10,20,.94); } #adLayer.on { display:flex; }
+  #adLayer .track { width:min(300px,70cqw); height:12px; background:#39405f; border-radius:9px; overflow:hidden; } #adBar { height:100%; width:0; background:#58b368; }
+  #story { position:fixed; left:50%; top:calc(118px + env(safe-area-inset-top,0px)); transform:translateX(-50%); width:min(92cqw,460px); background:rgba(46,34,22,.9); border:2px solid #d9b770; color:#fff3c4; padding:12px 16px 14px; border-radius:14px; z-index:4; display:none; text-align:center; transition:opacity .6s; pointer-events:auto; box-shadow:0 6px 22px rgba(0,0,0,.35); }
+  #story .st { font-size:18px; color:#ffd77a; margin-bottom:6px; }
+  #story .sx { font-size:15px; line-height:1.5; }
+  #toast { position:fixed; left:50%; bottom:calc(70px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); background:rgba(28,36,64,.92); color:#fff3c4; padding:10px 18px; border-radius:14px; font-size:16px; z-index:30; display:none; text-align:center; max-width:90cqw; }
+
+  /* ===== v19 수묵·병풍: 한지 바탕 + 먹 테 + 먹 글씨 (위 옛 규칙을 덮어씀. 그림·배치는 그대로) ===== */
+  :root { --ink:#2b2622; --paper:#f6eedc; --red:#a8322a; --gold:#b0402c; --deep:#2b2622; }
+  html, body { background:#e9dfc8; }
+  .dim { background:rgba(60,52,44,.42); }
+  .panel { background:#f6eedc url('assets/ground_ink.jpg') center/600px; border:1.5px solid rgba(35,30,26,.85); outline:0.6px solid rgba(35,30,26,.28); outline-offset:-6px; border-radius:6px; box-shadow:4px 0 0 rgba(40,30,20,.08) inset, 0 10px 30px rgba(40,30,20,.3); }
+  .panel h2 { color:#2b2622; letter-spacing:2px; }
+  .panel .note { color:#5c524a; }
+  .btn { color:#2b2622; background:rgba(246,238,220,.96); border:1.6px solid rgba(35,30,26,.85); border-radius:6px; box-shadow:inset 0 0 0 3px rgba(246,238,220,.96), inset 0 0 0 3.7px rgba(35,30,26,.25), 0 3px 0 rgba(40,30,20,.25); }
+  .btn:active { box-shadow:inset 0 0 0 3px rgba(246,238,220,.96), inset 0 0 0 3.7px rgba(35,30,26,.25); }
+  .btn.alt { background:rgba(236,226,206,.96); box-shadow:inset 0 0 0 3px rgba(236,226,206,.96), inset 0 0 0 3.7px rgba(35,30,26,.25), 0 3px 0 rgba(40,30,20,.25); }
+  .btn.ad { color:#2f5a4c; background:rgba(246,238,220,.96); border-color:rgba(47,90,76,.9); }
+  #btnStart, .btn.main { color:#f6eedc; background:#2b2622; box-shadow:inset 0 0 0 3px #2b2622, inset 0 0 0 3.7px rgba(246,238,220,.35), 0 3px 0 rgba(40,30,20,.3); }
+  .card, .item, .dex { background:rgba(250,245,234,.92); border:1.4px solid rgba(35,30,26,.8); border-radius:6px; }
+  .card::before { height:4px; opacity:.55; }
+  .card:hover, .card:focus { border-color:#a8322a; }
+  .card .ds, .item .d, .item .rule { color:#5c524a; }
+  .tag { background:#2b2622; color:#f6eedc; border-radius:4px; }
+  .tag.new { background:#a8322a; }
+  .tag.evo { background:#f6eedc; color:#7a2a1c; border:1px solid #7a2a1c; }
+  .tag.sky { background:#f6eedc; color:#2b2622; border:1px solid #2b2622; }
+  .item.done { background:rgba(226,236,222,.9); }
+  .dex.no { background:rgba(232,224,208,.9); color:#8b8074; }
+  .bar { background:rgba(35,30,26,.12); border-radius:2px; } .bar i { background:#b0402c; }
+  .loreHead, .dexHead, .stats b { color:#7a2a1c; }
+  #goldLine { color:#7a2a1c; }
+  .ib { border:1.6px solid rgba(35,30,26,.85); background:rgba(246,238,220,.92); color:#2b2622; border-radius:6px; box-shadow:inset 0 0 0 2.5px rgba(246,238,220,.92), inset 0 0 0 3.2px rgba(35,30,26,.25); }
+  #loading { background:#f6eedc url('assets/home_bg_v25.webp') center bottom / cover no-repeat; }
+  #loading { color:#2b2622; justify-content:flex-start; }
+  #loading .ldBox { margin-top:auto; margin-bottom:12cqh; width:min(320px,80cqw); text-align:center; background:rgba(246,238,220,.88); border:1.4px solid rgba(35,30,26,.7); border-radius:10px; padding:12px 14px; }
+  #loading h1 { margin:0 0 8px; font-size:30px; } .ldBar { height:10px; border:1px solid #3a2a20; border-radius:6px; overflow:hidden; background:#efe4cf; } .ldBar i { display:block; height:100%; width:0; background:#5a4636; transition:width .2s; }
+  #ldText { font-size:15px; margin-top:8px; } #btnLoadRetry { margin-top:10px; }
+  #story { background:rgba(246,238,220,.94); border:1.5px solid rgba(35,30,26,.85); color:#2b2622; border-radius:6px; box-shadow:inset 0 0 0 3px rgba(246,238,220,.94), inset 0 0 0 3.7px rgba(35,30,26,.25), 0 6px 18px rgba(40,30,20,.2); }
+  #story .st { color:#7a2a1c; }
+  #toast { background:rgba(246,238,220,.96); color:#2b2622; border:1.5px solid rgba(35,30,26,.85); border-radius:6px; }
+  #home { background-color:#e9dfc8; }
+  #home .shade { background:linear-gradient(0deg, rgba(246,238,220,.9) 0%, rgba(246,238,220,0) 48%); }
+  #home .box { color:#2b2622; }
+  #home h1 { color:#2b2622; text-shadow:0 2px 0 rgba(246,238,220,.9), 0 0 18px rgba(246,238,220,.9); letter-spacing:4px; }
+  #home .sub { color:#7a2a1c; text-shadow:0 0 8px rgba(246,238,220,.95); }
+  #home .best { color:#2b2622; text-shadow:0 0 8px rgba(246,238,220,.95); }
+  #goldTag { background:rgba(246,238,220,.94); color:#7a2a1c; border:1.4px solid rgba(35,30,26,.8); border-radius:6px; }
+  /* 홈: 위 1/4 빈 한지 벽 = 제목, 버튼은 화면 높이 82% 아래 (이무기 몸과 안 겹치게, 그림 세션 요청) */
+  @container app (max-width:700px) { #home { background-position:center bottom; background-size:cover; }
+    #home .box { position:absolute; inset:0; margin:0; width:auto; display:flex; flex-direction:column; align-items:center; padding:calc(5cqh + env(safe-area-inset-top,0px)) 3cqw calc(1.2cqh + env(safe-area-inset-bottom,0px)); }
+    #home h1 { font-size:clamp(38px, 11cqw, 60px); } #home .sub { margin:4px 0 0; }
+    #home .mainRow { margin-top:auto; } #home .mainRow .btn { padding:9px 10px; font-size:19px; min-width:0; flex:1 1 0; max-width:190px; }
+    #home .menu { grid-template-columns:repeat(6,1fr); gap:4px; width:100%; margin-top:7px; } #home .menu .btn.small { font-size:14px; padding:8px 2px; }
+    #home .best { margin-top:5px; font-size:12px; min-height:14px; } #home .shade { background:linear-gradient(0deg, rgba(246,238,220,.75) 0%, rgba(246,238,220,0) 17%); } }
+  @container app (min-width:701px) { #home .shade { background:linear-gradient(90deg, rgba(246,238,220,0) 35%, rgba(246,238,220,.85) 100%); } }
+  /* 병풍 틀 안2 (DOM 겹, 플레이 영역은 줄이지 않음): 먹 테 두 줄 + 왼쪽 접힌 선 그림자 + 오른쪽 접힌 면 + 낙관 + 가장자리 농담 */
+  #byeong { position:fixed; inset:0; z-index:3; pointer-events:none; display:none; --u:min(1cqw * 100 / 390, 0.6cqh * 100 / 390);
+    background:
+      linear-gradient(90deg, rgba(40,30,20,.33), rgba(40,30,20,0) calc(var(--u) * 17)),
+      linear-gradient(270deg, rgba(40,30,20,.16), rgba(40,30,20,0) calc(var(--u) * 11)),
+      linear-gradient(90deg, transparent calc(100% - var(--u) * 16), rgba(255,255,255,.22) calc(100% - var(--u) * 16), rgba(255,255,255,.22) calc(100% - var(--u) * 14), transparent calc(100% - var(--u) * 14)),
+      radial-gradient(ellipse at center, rgba(60,52,44,0) 55%, rgba(60,52,44,.10) 100%);
+    box-shadow:inset 0 0 0 calc(var(--u) * 1.5) rgba(246,238,220,0), inset 0 0 0 calc(var(--u) * 3) rgba(35,30,26,.8); }
+  #byeong::after { content:''; position:absolute; inset:calc(var(--u) * 4.5); border:calc(var(--u) * 0.6) solid rgba(35,30,26,.28); }
+  #hudbtns.on + #byeong { display:block; }   /* 게임 중(오른쪽 위 버튼이 보일 때)만 */
+  #byeong img { position:absolute; right:calc(var(--u) * 10); bottom:calc(var(--u) * 48); width:calc(var(--u) * 27); }
+  /* v20 부적 판·기운 바꾸기 */
+  #charmList { display:grid; gap:8px; } .card.charm { display:flex; align-items:center; gap:10px; text-align:left; width:100%; } .card.charm .ic { flex:none; width:44px; height:44px; font-size:26px; display:flex; align-items:center; justify-content:center; }
+  .card.charm .cost { margin-left:auto; flex:none; font-size:15px; color:#7a2a1c; } .card.charm.on { outline:3px solid #b0402c; background:#fff4dc; } .card.charm:disabled { opacity:0.5; }
+  .kiBuy { grid-column:1 / -1; margin:8px 0 2px; font-size:13px; } .kiBtns { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; } .kiBtns .btn { padding:4px 7px; font-size:12px; border-width:2px; }
+  /* 산신령 안내 (임무·여의주 머리) */
+  .guide { display:flex; gap:10px; align-items:center; text-align:left; margin:0 0 10px; } .guide img { height:74px; flex:none; } .guide .note { margin:0; } .guide b { font-weight:400; color:#7a2a1c; }
+  .panel h2 + .guide { margin-top:4px; }
+  /* v21 합본: 홈의 큰 버튼 둘 (천 년 버티기 · 요괴 퇴치), 2부 자리, 병풍 접힘 전환 */
+  #home .mainRow { display:flex; gap:8px; justify-content:center; width:100%; }
+  #btnShoot { position:relative; color:#f6eedc; background:#7a2a1c; box-shadow:inset 0 0 0 3px #7a2a1c, inset 0 0 0 3.7px rgba(246,238,220,.35), 0 3px 0 rgba(40,30,20,.3); }
+  #btnShoot small { display:none; font-size:11px; line-height:1.2; }
+  #btnShoot.locked { color:#5c524a; background:rgba(236,226,206,.96); box-shadow:inset 0 0 0 3px rgba(236,226,206,.96), inset 0 0 0 3.7px rgba(35,30,26,.25); }
+  #btnShoot.locked small { display:block; }
+  #btnTrial { display:block; margin:6px auto 0; font:inherit; font-size:12px; padding:2px 10px; border-radius:6px; border:1px solid rgba(35,30,26,.3); background:rgba(246,238,220,.6); color:rgba(43,38,34,.72); cursor:pointer; } #btnTrial.on { background:rgba(61,90,115,.92); color:#f6eedc; border-color:#2b3d4f; }   /* v34b 시험 모드(v31b 토글 자리·모양) */
+  @container app (max-width:700px) { #btnTrial { margin-top:4px; font-size:11px; padding:1px 8px; } }
+  #shootHost { position:fixed; inset:0; display:none; z-index:20; background:#2a2520; }
+  #foldFx { position:fixed; inset:0; z-index:40; pointer-events:none; display:none; }
+  #foldFx i { position:absolute; top:0; bottom:0; width:50%; background:#efe4cc url('assets/ground_ink.jpg') center/600px; border:1.5px solid rgba(35,30,26,.85); box-shadow:0 0 18px rgba(0,0,0,.35); }
+  #foldFx i:first-child { left:0; transform-origin:left center; } #foldFx i:last-child { right:0; transform-origin:right center; }
+  #foldFx.close i { animation:foldIn .28s ease-in forwards; } #foldFx.open i { animation:foldOut .32s ease-out forwards; }
+  @keyframes foldIn { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @keyframes foldOut { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+  /* v23: PC·가로 화면에서도 휴대폰과 같은 배율 — 앱을 세로 상자(가로:세로 = 1:2)에 가두고 가운데. 1부(#app1)는 논리 390×780 으로 그려 상자 크기만큼 키움(js resize). 2부(#shootHost)는 상자 실제 크기를 받음 */
+  #appBox { position:fixed; inset:0; }
+  #app1 { position:absolute; left:0; top:0; width:100%; height:100%; container:app / size; transform-origin:0 0; }
+  @media (min-aspect-ratio: 751/1000) {
+    html, body { background:#46534f repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }   /* 병풍 밖 비단(2부 바탕색·결 재사용) */
+    body::before { content:''; position:fixed; inset:0; background:repeating-linear-gradient(45deg, rgba(0,0,0,.06) 0 2px, transparent 2px 26px), repeating-linear-gradient(-45deg, rgba(0,0,0,.06) 0 2px, transparent 2px 26px); }
+    #appBox { left:50%; right:auto; top:0; height:100dvh; width:calc(100dvh / 2); max-width:100dvw; transform:translateX(-50%); box-shadow:0 0 0 2px rgba(20,16,12,.55), 0 0 38px rgba(0,0,0,.55); overflow:hidden; background:#e9dfc8; }
+  }
+  /* v24 가게·빈 구슬 사기 */
+  #storeList { display:grid; gap:8px; } #store .card.charm .ic { position:relative; background-repeat:no-repeat; background-size:400% 400%; }
+  #store .card.charm.on { opacity:.6; } .bigMark { position:absolute; right:-4px; bottom:-4px; font-size:13px; line-height:1; color:#fff6e6; background:#9b2d20; border:1px solid #3a2a20; border-radius:4px; padding:2px 3px; }
+  #kiBars .orbBuy { grid-column:1 / -1; margin-top:6px; display:flex; align-items:center; gap:10px; } #kiBars .orbBuy > div:nth-child(2) { flex:1; } .orbBuy .ic { width:44px; height:44px; flex:none; } .orbBuy.lock { opacity:.7; } .kiSub { font-size:12px; color:#6a5a4a; margin-top:4px; }
+  /* v25: 결과 화면 — 소식이 길어도 버튼은 늘 화면 안(소식만 스크롤) */
+  #over .panel { display:flex; flex-direction:column; overflow:hidden; } #over .panel > * { flex:none; }
+  #over .overScroll { flex:1 1 auto; min-height:0; overflow-y:auto; touch-action:pan-y; border-bottom:1px dashed rgba(58,42,32,.35); margin-bottom:4px; -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),rgba(0,0,0,.35)); mask-image:linear-gradient(180deg,#000 calc(100% - 18px),rgba(0,0,0,.35)); }
+  #over #newList { padding:2px 4px; }
+  .nextBox { background:rgba(255,246,222,.92); border:1.2px solid rgba(58,42,32,.6); border-radius:8px; padding:6px 10px; margin:6px auto; text-align:left; font-size:14px; line-height:1.5; max-width:360px; }
+  .noAds .btn.ad { display:none !important; } .nextBox .hint { font-size:12px; color:#7a5a3a; margin-top:2px; }
+  .nextBox .t { font-size:15px; color:#7a2a1c; text-align:center; } .nextBox .ok { color:#3b6b3b; } .nextBox .no { color:#5a3f2e; } .nextBox .no::before { content:'· '; } .nextBox .btn { display:block; margin:4px auto 0; }
+  #homeNext { position:absolute; left:50%; transform:translateX(-50%); top:15cqh; width:min(330px,86cqw); font-size:13px; }
+  #over #overArt { max-height:24cqh; object-fit:contain; }
+  /* v25: 9 한국어 줄바꿈(낱말 중간에서 안 끊김, 1부·2부 공통) · 12 알림은 위쪽, 눌러도 아래 버튼에 닿음 · 20 작은 터치 영역 44px */
+  body { word-break:keep-all; overflow-wrap:break-word; line-break:strict; }
+  #toast { top:calc(9cqh + env(safe-area-inset-top,0px)); bottom:auto; pointer-events:none; max-width:88cqw; }
+  .pauseXw { position:sticky; top:0; height:0; z-index:2; } .pauseX { position:absolute; top:-10px; right:-10px; width:44px; height:44px; padding:0; border:0; background:none; color:#2b2622; font-size:24px; line-height:44px; cursor:pointer; } .pauseX:active { opacity:.55; } .pauseX.bg::before { content:''; position:absolute; inset:5px; z-index:-1; border-radius:50%; background:rgba(246,238,220,.94); border:1.2px solid rgba(35,30,26,.45); } .pauseXw + .guide { padding-right:30px; }   /* v44b: 창 오른쪽 위 닫기(스크롤해도 제자리). bg = 긴 창용: 글이 밑으로 지나가도 보이게 종이 바탕 */
+  #home .menu .btn.small { min-height:44px; } #hudbtns .ib { width:44px; height:44px; }   /* 2부 멈춤 버튼(33px)은 2부 세션 몫 */
+  #held .item .t .lv { font-size:14px; color:#7a2a1c; margin-left:6px; white-space:nowrap; } #held .item > div:nth-child(2) { grid-column:2 / -1; } #held .loreHead small { color:#5c524a; }   /* v52 E1: 지닌 기술 */
+  #app1.heldTop { z-index:21; } #app1.heldTop > *:not(#held) { visibility:hidden; }   /* v52 E1: 보스전에서는 2부 화면 위에 이 창만 보임 */
+  .quitRow { margin-top:18px; } #btnQuit.ask { background:#9b2d20; color:#fff6e6; }
+  .orbDot.orbArt { background:none; border:none; box-shadow:none; border-radius:0; } .orbDot.orbArt canvas { width:100%; height:100%; display:block; }
+</style>
+</head>
+<body>
+<div id="appBox"><div id="app1">
+<canvas id="game"></canvas>
+<div id="hudbtns"><button class="ib" id="btnSound" aria-label="소리">♪</button><button class="ib" id="btnPause" aria-label="일시정지">Ⅱ</button></div>
+<div id="byeong" aria-hidden="true"><img src="assets/seal.png" alt=""></div>
+
+<div id="home" class="layer">
+  <div class="shade"></div>
+  <div id="goldTag">엽전 0</div>
+  <div class="box">
+    <h1>용이 되는 길</h1>
+    <div class="sub">천 년을 버티고 여의주를 품으면 용이 된다</div>
+    <div class="mainRow"><button class="btn" id="btnStart">천 년 버티기</button><button class="btn main2" id="btnShoot">하늘 길<small id="shootLock">용을 얻으면 열려요</small></button></div>
+    <div class="menu">
+      <button class="btn alt small" id="btnShop">성장</button>
+      <button class="btn alt small" id="btnDex">도감</button>
+      <button class="btn alt small" id="btnMission">임무</button>
+      <button class="btn alt small" id="btnLore">비법서</button>
+      <button class="btn alt small" id="btnOrb">여의주</button>
+      <button class="btn alt small" id="btnStore">가게</button>
+    </div>
+    <div class="best" id="best"></div><div id="homeNext" class="nextBox" style="display:none"></div><button id="btnTrial" type="button">시험 모드: 꺼짐</button>
+  </div>
+</div>
+
+<div id="shop" class="layer dim"><div class="panel"><div class="pauseXw"><button class="pauseX bg" data-close="shop" aria-label="닫기">✕</button></div><h2>영구 성장</h2><p class="note" id="shopGold"></p><div class="list" id="shopList"></div><div class="row"><button class="btn alt small" data-close="shop">닫기</button></div></div></div>
+<div id="mission" class="layer dim"><div class="panel"><div class="pauseXw"><button class="pauseX bg" data-close="mission" aria-label="닫기">✕</button></div><div class="guide"><img src="assets/ink/sansin.webp" alt="산신령" loading="lazy"><p class="note"><b>산신령</b> 임무를 이루면 엽전과 새 카드를, 구슬 임무를 이루면 빈 구슬을 얻어요</p></div><div class="list" id="missionList"></div><div class="row"><button class="btn alt small" data-close="mission">닫기</button></div></div></div>
+<div id="lore" class="layer dim"><div class="panel"><div class="pauseXw"><button class="pauseX bg" id="btnLoreX" aria-label="닫기">✕</button></div><h2>비법서</h2><p class="note" id="loreNote"></p><div class="list" id="loreList"></div><div class="row"><button class="btn alt small" id="btnLoreClose">닫기</button></div></div></div>
+<div id="held" class="layer dim"><div class="panel"><div class="pauseXw"><button class="pauseX bg" id="btnHeldX" aria-label="닫기">✕</button></div><h2>지닌 기술</h2><p class="note" id="heldNote"></p><div class="list" id="heldList"></div><div class="row"><button class="btn alt small" id="btnHeldClose">닫기</button></div></div></div>
+<div id="dex" class="layer dim"><div class="panel"><div class="pauseXw"><button class="pauseX bg" data-close="dex" aria-label="닫기">✕</button></div><h2>도감</h2><p class="note" id="dexNote"></p><div id="dexGrid"></div><div class="row"><button class="btn alt small" data-close="dex">닫기</button></div></div></div>
+
+<div id="orb" class="layer dim"><div class="panel"><div class="pauseXw"><button class="pauseX bg" data-close="orb" aria-label="닫기">✕</button></div><h2>여의주</h2><div class="guide"><img src="assets/ink/sansin.webp" alt="산신령" loading="lazy"><p class="note"><b>산신령</b> 빈 구슬은 구슬 임무를 이루면 생긴다. 기운을 채워 여의주로 만들고, 천년 묵은 이무기에게 품게 하면 용이 된다.<br><span id="orbNote"></span></p></div>
+  <div id="kiBars"></div><div class="list" id="orbList"></div><div class="loreHead">용으로 승천</div><div class="list" id="ascList"></div>
+  <div class="row"><button class="btn alt small" data-close="orb">닫기</button></div></div></div>
+<div id="ascend" class="layer"><canvas id="ascCv"></canvas><div class="ascText" id="ascText"><h2 id="ascTitle">승천!</h2><p class="note" id="ascNote"></p><p class="note ascUnlock" id="ascUnlock" style="display:none">2부 「하늘 길」이 열렸다! 이제 용을 타고 요괴를 물리칠 수 있다</p>
+  <div class="row"><button class="btn" id="btnAscShoot" style="display:none">하늘 길로 날아가기</button><button class="btn alt" id="btnAscOk">여의주로</button></div></div></div>
+
+<div id="levelup" class="layer dim">
+  <div class="panel">
+    <h2 id="luTitle">레벨 업!</h2>
+    <p class="note" id="luNote">카드를 하나 고르세요</p>
+    <div id="elBar"></div>
+    <div id="cards"></div>
+    <div class="row"><button class="btn alt small" id="btnReroll">다시 뽑기</button><button class="btn small" id="btnSwapSkip" style="display:none">그대로 간다</button></div>
+  </div>
+</div>
+
+<div id="pause" class="layer dim"><div class="panel" style="width:min(420px,94cqw)"><div class="pauseXw"><button class="pauseX" id="btnPauseX" aria-label="닫기">✕</button></div><h2>잠시 멈춤</h2><p class="note" id="pauseNote"></p><div class="row" id="skyFinRow" style="display:none"><button class="btn" id="btnSkyFin">여기서 마치기</button></div>
+  <div class="row"><button class="btn" id="btnResume">계속하기</button><button class="btn alt" id="btnPauseHeld">지닌 기술</button><button class="btn alt" id="btnPauseLore">비법서</button><button class="btn alt" id="btnFx">효과: 보통</button><button class="btn alt" id="btnHelp">연패 도움: 켬</button></div><div class="row quitRow"><button class="btn small" id="btnEndFin" style="display:none">여기서 마치고 하늘 길로</button><button class="btn alt small" id="btnQuit">그만하기</button></div></div></div>
+
+<div id="store" class="layer dim"><div class="panel" style="width:min(440px,94cqw)"><div class="pauseXw"><button class="pauseX bg" data-close="store" aria-label="닫기">✕</button></div><h2>산신령 가게</h2><div class="guide"><img src="assets/ink/sansin.webp" alt="산신령" loading="lazy"><p class="note"><b>산신령</b> <span id="storeNote"></span></p></div>
+  <p class="note" id="storeGold"></p><div class="list" id="storeList"></div><p class="note" id="storeNext"></p>
+  <div class="row"><button class="btn alt small" data-close="store">닫기</button></div></div></div>
+<div id="charm" class="layer dim"><div class="panel" style="width:min(440px,94cqw)"><div class="pauseXw"><button class="pauseX bg" data-close="charm" aria-label="닫기">✕</button></div><h2>출발 전 부적</h2><div class="guide"><img src="assets/ink/sansin.webp" alt="산신령" loading="lazy"><p class="note"><b>산신령</b> 부적은 이번 판에만 힘을 낸다. 두 장까지 고를 수 있다.</p></div>
+  <p class="note" id="charmGold"></p><div class="list" id="charmList"></div>
+  <div class="row"><button class="btn alt small" id="btnCharmSame">지난번과 같게</button><button class="btn" id="btnCharmGo">그냥 출발</button></div><div class="row"><button class="btn alt small" data-close="charm">돌아가기</button></div></div></div>
+<div id="mig" class="layer dim"><div class="panel" style="width:min(420px,94cqw)"><h2>우두머리가 강해졌다</h2><p class="note">우두머리를 잡기 어려워졌어요. 대신 엽전으로 더 깊이 자랄 수 있어요</p><div id="migList"></div>
+  <div class="row"><button class="btn" id="btnMigShop">성장 보기</button><button class="btn alt" id="btnMigOk">알겠어요</button></div></div></div>
+<div id="revive" class="layer dim"><div class="panel" style="width:min(420px,94cqw)"><h2>쓰러졌어요</h2><p class="note">광고를 보고 한 번 더 일어설 수 있어요 (한 판에 1번)</p>
+  <div class="row"><button class="btn ad" id="btnRevive">광고 보고 부활</button><button class="btn alt" id="btnGiveUp">결과 보기</button></div></div></div>
+
+<div id="over" class="layer dim"><div class="panel" style="width:min(480px,94cqw)"><div class="overScroll">
+  <img id="overArt" src="assets/ink/d_imugi_1000.webp" alt="천년 묵은 이무기" style="display:none;width:min(300px,70cqw);margin:-6px auto 2px"><h2 id="overTitle">모험 끝</h2><p class="note" id="overNote"></p><div id="overNext" class="nextBox" style="display:none"></div>
+  <div class="stats" id="overStats"></div>
+  <div id="goldLine"></div><div id="upNext" style="display:none"></div><div id="newList" class="newScroll"></div></div>
+  <div class="row"><button class="btn ad small" id="btnDouble">광고 보고 엽전 2배</button></div>
+  <div class="row"><button class="btn" id="btnRetry">다시 도전</button><button class="btn alt" id="btnHome">처음으로</button></div>
+</div></div>
+
+<div id="adLayer"><div id="adText">테스트 광고</div><div class="track"><div id="adBar"></div></div><div style="font-size:14px;opacity:.7">실제 출시 때는 광고 SDK로 바뀌는 자리예요</div></div>
+<div id="toast"></div>
+<div id="story"><div class="st"></div><div class="sx"></div></div>
+<div id="loading"><div class="ldBox"><h1>용이 되는 길</h1><div class="ldBar"><i id="ldFill"></i></div><div id="ldText">깨어나는 중…</div><button class="btn" id="btnLoadRetry" style="display:none">다시 시도</button></div></div>
+</div><div id="shootHost"></div>
+<div id="foldFx"></div>
+</div>
+<script>window.DR_SHARE = true; /* 공유용 판: 시험 모드 없음 */ try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} /* 공유용: 주소 뒤 스위치(?dbg 등)를 모두 버림 */</script>
+<script src="assets/sprites.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/shoot_data.js"></script>
+<script src="js/ultfx.js"></script><script src="js/ink53.js"></script><script src="js/star54.js"></script><script src="js/star69.js"></script><script src="js/wind74.js"></script><script src="js/ink57.js"></script><script src="js/ink58.js"></script><script src="js/hero69.js"></script><script src="js/hero53.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/shoot.js"></script>
+<script src="js/hidden.js"></script>
+<script src="js/skycard.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
