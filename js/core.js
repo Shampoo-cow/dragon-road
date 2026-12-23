@@ -33,15 +33,17 @@ window.Store = (() => {
   let data = blank();
   function norm(d) { const r = fix(blank(), d); for (const k of Object.keys(r.dragons)) r.dragons[k] = fix({ n: 0, at: '' }, r.dragons[k]); return r; }
   function load() {
+    TB.rev = revNow();   // 탭 사이: 읽은 때의 rev
     const d = adapter.load(); data = blank(); CL.had = CL.had || !!(d && d.v === 3);
     if (d && d.v === 3) data = norm(d);
     else { const o = adapter.loadOld && adapter.loadOld();
       // 옛 v2 저장: 골드·영구 성장 단계·소리·효과 설정·카드 해금만 옮긴다 (도감·임무·비법서·기억은 새로 시작)
       if (o && o.v === 2) { data.gold = o.gold || 0; data.up = Object.assign({}, o.up); data.unlock = Object.assign({}, o.unlock); if (o.sound !== undefined) data.sound = o.sound; data.fxLow = !!o.fxLow; data.migratedGold = data.gold; save(); } }
+    TB.base = JSON.stringify(data);
     return data; }
   // v34b 시험 모드: hold() 동안은 저장을 쓰지 않고(save 는 아무 일도 안 함), release() 때 hold 직전 값으로 되돌림
   let held = null;
-  function save() { if (held) return true; const r = adapter.save(data); if (CL.on) { setMeta(); if (CL.st !== 'ready') CL.dirty0 = true; if (CL.pend) CL.pendDirty = true; queue(); } return r; }   // 계정 저장: 이 기기 시각을 적고 묶어 올림(window.claude 없으면 전과 같음)
+  function save() { if (held) return true; sync(); const r = adapter.save(data); if (r) tabPost(); if (CL.on) { setMeta(); if (CL.st !== 'ready') CL.dirty0 = true; if (CL.pend) CL.pendDirty = true; queue(); } return r; }   // 계정 저장: 이 기기 시각을 적고 묶어 올림(window.claude 없으면 전과 같음)
   // v65: 저장 꼴을 바꾸기 전 원본 한 벌을 KEY_<이름> 에 남김(이미 있으면 덮지 않음). back = 그 벌로 되돌리고 다시 읽음
   function keep(tag) { try { const k = KEY + '_' + tag, raw = localStorage.getItem(KEY); if (raw && !localStorage.getItem(k)) localStorage.setItem(k, raw); return !!localStorage.getItem(k); } catch (e) { return false; } }
   function back(tag) { try { const raw = localStorage.getItem(KEY + '_' + tag); if (!parse(raw)) return false; localStorage.setItem(KEY, raw); load(); return true; } catch (e) { return false; } }
@@ -96,7 +98,7 @@ window.Store = (() => {
     if (!CL.pend || held) return false;
     const c = CL.pend; CL.pend = null;
     if (CL.pendDirty && runsOf(data) >= runsOf(c)) { queue(true); return false; }
-    data = norm(c); adapter.save(data); setMeta(); status = status || 'cloudin';
+    fill(data, norm(c)); if (adapter.save(data)) tabPost(); setMeta(); status = status || 'cloudin';   // 탭 사이: 제자리 바꾸기 + rev
     return true;
   }
   function queue(fast) {
@@ -127,7 +129,60 @@ window.Store = (() => {
     let done = false; const g = () => { if (!done) { done = true; f(); } };
     CL.waits.push(g); setTimeout(g, ms);
   }
-  return { load, save, keep, back, cloudStart, cloudApply, whenCloud, cloudWait: () => CL.st === 'wait', cloudFlush: () => queue(true), cloudState: () => ({ on: CL.on, st: CL.st, n: CL.n, no: CL.no, pend: !!CL.pend }), get data() { return data; }, setAdapter(a) { adapter = a; }, reset() { data = blank(); save(); }, hold() { if (!held) held = JSON.stringify(data); }, release() { if (held) { data = JSON.parse(held); held = null; } }, get held() { return !!held; }, takeStatus() { const s = status; status = null; return s; } };
+  // 탭 사이(2026-12-23 탭간 저장유실): 저장 열쇠 옆 KEY_rev = "탭 번호:쓴 횟수". 다른 탭이 쓴 것을 알면(storage 이벤트·누르기 전·다시 보일 때·쓰기 직전)
+  //  저장소에서 다시 읽고 이 탭이 그새 바꾼 것만 얹음(merge3). 메모리 객체(data)는 바꾸지 않고 안을 채움(fill) — 함수가 잡아 둔 sv 가 그대로 맞음.
+  //  합치기: 이 탭이 안 바꾼 칸 = 다른 탭 것, 바꾼 수 = 다른 탭 값 + 이 탭이 더한 몫(best·max 로 시작하는 칸 아래는 큰 쪽), 그 밖 = 이 탭 것
+  const REV = KEY + '_rev', TABID = (Date.now() % 1e9).toString(36) + '-' + Math.floor((performance.now() * 1000) % 1e6).toString(36);
+  const TB = { rev: null, base: null, n: 0, hook: null };
+  const revNow = () => { try { return localStorage.getItem(REV); } catch (e) { return null; } };
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function merge3(b, m, t, big) {
+    if (same(m, b)) return t;
+    if (isObj(m) && isObj(t)) {
+      const r = {}, B = isObj(b) ? b : {};
+      for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) {
+        if (!(k in m)) { if (!(k in B)) r[k] = t[k]; continue; }   // 이 탭이 지운 칸은 지움
+        if (!(k in t)) { if (!(k in B) || !same(m[k], B[k])) r[k] = m[k]; continue; }   // 다른 탭이 지운 칸: 이 탭이 바꿨을 때만 남김
+        r[k] = merge3(B[k], m[k], t[k], big || /^(best|max)/i.test(k));
+      }
+      return r;
+    }
+    if (typeof m === 'number' && typeof b === 'number' && typeof t === 'number') return big ? Math.max(m, t) : t + (m - b);
+    return m;
+  }
+  function fill(dst, src) {
+    for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k];
+    for (const k of Object.keys(src)) { const v = src[k]; if (isObj(v) && isObj(dst[k])) fill(dst[k], v); else dst[k] = isObj(v) || Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v; }
+  }
+  function sync() {
+    const cur = revNow();
+    if (cur === TB.rev) return false;
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
+    TB.rev = cur;
+    const t = parse(raw);
+    if (!t) return false;   // 다른 탭 저장이 없거나 깨짐: 이 탭 것을 그대로(다음 저장이 씀)
+    const T = norm(t);
+    if (held) held = JSON.stringify(T);   // 시험 모드: 끝나면 돌아갈 사본을 새 기록으로
+    else if (TB.base) fill(data, merge3(JSON.parse(TB.base), JSON.parse(JSON.stringify(data)), T));
+    else fill(data, T);
+    TB.base = JSON.stringify(T);
+    if (TB.hook) setTimeout(() => { try { TB.hook(); } catch (e) {} }, 0);
+    return true;
+  }
+  function tabPost() {
+    TB.n++; TB.rev = TABID + ':' + TB.n;
+    try { localStorage.setItem(REV, TB.rev); } catch (e) {}
+    TB.base = JSON.stringify(data);
+  }
+  try {
+    window.addEventListener('storage', (e) => { if (!e.key || e.key === REV || e.key === KEY) sync(); });
+    for (const ev of ['pointerdown', 'touchstart', 'keydown', 'click', 'focus']) window.addEventListener(ev, () => sync(), true);   // 누르기 전에 최신으로(구매가 옛 값으로 덮지 않게)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    window.addEventListener('pageshow', () => sync());
+  } catch (e) {}
+  return { load, save, keep, back, sync, onSync(f) { TB.hook = f; }, cloudStart, cloudApply, whenCloud, cloudWait: () => CL.st === 'wait', cloudFlush: () => queue(true), cloudState: () => ({ on: CL.on, st: CL.st, n: CL.n, no: CL.no, pend: !!CL.pend }), get data() { return data; }, setAdapter(a) { adapter = a; }, reset() { data = blank(); save(); }, hold() { if (!held) held = JSON.stringify(data); }, release() { if (held) { data = JSON.parse(held); held = null; } }, get held() { return !!held; }, takeStatus() { const s = status; status = null; return s; } };
 })();
 
 window.Ads = (() => {

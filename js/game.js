@@ -9045,6 +9045,7 @@
   }
   // v31: 판 결과 저장(commitRun)과 결과 화면(overShow)을 나눔 — 하늘 길은 1000년 순간에 저장만 먼저 하고 하늘로 감. 1부 계산·순서는 그대로
   function commitRun() {
+    Store.sync(); // 탭 사이: 판 몫을 더하기 전에 다른 탭이 쓴 최신 기록으로
     const p = G.p,
       sv = save(),
       s = sv.stats;
@@ -13842,6 +13843,12 @@
   resize();
   Store.load();
   const MIG = migrate65(); // v65
+  Store.onSync(() => {
+    // 탭 사이: 다른 탭이 쓴 기록을 다시 읽었을 때. 홈이면 다시 그림, 다른 창이 떠 있으면 엽전 글만
+    if (state !== 'home' || Store.held) return;
+    if (LAYERS.some((id) => id !== 'home' && $(id).classList.contains('on'))) $('goldTag').textContent = `엽전 ${save().gold.toLocaleString()}`;
+    else showHome();
+  });
   Store.cloudStart(() => { if (state === 'home' && !Store.held) showHome(); }); // 01c 계정 저장: 늦게 온 더 새 기록은 홈에서 바꿔 끼움(window.claude 없으면 아무것도 안 함)
   muted = save().sound === false;
   $('btnSound').style.opacity = muted ? 0.45 : 1; // v25: 저장된 소리 끔
